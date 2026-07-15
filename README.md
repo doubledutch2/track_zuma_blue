@@ -110,6 +110,25 @@ gcloud functions logs read track-zuma-blue \
   --limit=50
 ```
 
+## AIS data sources
+
+Cascade (keeps free-tier quotas safe):
+
+1. **aisstream.io** every 5 minutes (all vessels in `VESSELS`)
+2. If **ZUMA BLUE** (`FALLBACK_MMSI`) is missing → **Marinesia** at most once per hour
+3. If still missing → **VesselAPI** at most 4 times per day
+4. If a secondary source has a **fresh moving** fix while aisstream missed it → Telegram “coverage gap” alert (rate-limited)
+
+Stale secondary reports (older than `MAX_POSITION_AGE_MINUTES`, default 2 hours) are ignored — Marinesia can return old positions that still look “moving”.
+
+| Source | Role | Free limit |
+| --- | --- | --- |
+| aisstream | Primary | Unlimited for this workload |
+| Marinesia | Hourly ZUMA BLUE fallback | 1 req/hour |
+| VesselAPI | Sparse ZUMA BLUE fallback | ~150 calls/month |
+
+Do **not** scrape MarineTraffic public pages.
+
 ## Motion detection
 
 | Firestore field | Meaning |
