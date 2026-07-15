@@ -1,0 +1,10 @@
+# Avoid uploading local secrets / junk to Cloud Functions
+.env
+.venv/
+venv/
+__pycache__/
+../Parameters.md
+../.env
+.git/
+*.md
+scripts/
